@@ -27,7 +27,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
 
   const handlePasswordChange = (value: string) => {
     setPassword(value);
-    setFailedCriteria(getFailedCriteria(value));
+    setFailedCriteria(value ? getFailedCriteria(value) : []);
     if (apiError) {
       setApiError('');
     }
@@ -47,10 +47,10 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
     setApiError('');
 
     try {
-      const token = new URLSearchParams(window.location.search).get('token');
+      const token = window.location.pathname.split('/').filter(Boolean).pop();
 
       if (!token) {
-        setApiError('Not authenticated to access this resource');
+        setApiError('Not authenticated to access this resource.');
         setIsLoading(false);
         return;
       }
@@ -71,16 +71,16 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
       );
 
       if (response.status === 401 || response.status === 403) {
-        setApiError('Not authenticated to access this resource');
+        setApiError('Not authenticated to access this resource.');
       } else if (response.status === 422) {
-        setApiError('Sorry, the entered password is not allowed, please try a different one');
+        setApiError('Sorry, the entered password is not allowed, please try a different one.');
       } else if (!response.ok) {
-        setApiError('Something went wrong, please try again');
+        setApiError('Something went wrong, please try again.');
       } else {
         setUserWasCreated(true);
       }
     } catch {
-      setApiError('Something went wrong, please try again');
+      setApiError('Something went wrong, please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -94,6 +94,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
         </label>
         <input
           id="username"
+          name="username"
           style={formInput}
           value={username}
           onChange={(e) => {
@@ -102,7 +103,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
               setApiError('');
             }
           }}
-          aria-invalid={apiError ? 'true' : 'false'}
+          aria-invalid={username.trim() === '' ? 'true' : 'false'}
         />
 
         <label htmlFor="password" style={formLabel}>
@@ -110,11 +111,12 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
         </label>
         <input
           id="password"
+          name="password"
           type="password"
           style={formInput}
           value={password}
           onChange={(e) => handlePasswordChange(e.target.value)}
-          aria-invalid={apiError || failedCriteria.length > 0 ? 'true' : 'false'}
+          aria-invalid={failedCriteria.length > 0 ? 'true' : 'false'}
         />
 
         {failedCriteria.length > 0 && (
@@ -132,7 +134,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
         <button
           style={formButton}
           type="submit"
-          disabled={!isFormValid || isLoading}
+          disabled={isLoading}
         >
           {isLoading ? 'Creating User...' : 'Create User'}
         </button>
