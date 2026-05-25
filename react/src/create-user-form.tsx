@@ -33,7 +33,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
     }
   };
 
-  const isPasswordValid = failedCriteria.length === 0;
+  const isPasswordValid = password !== '' && failedCriteria.length === 0;
   const isFormValid = username.trim() !== '' && isPasswordValid;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -103,7 +103,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
               setApiError('');
             }
           }}
-          aria-invalid={username.trim() === '' ? 'true' : 'false'}
+          aria-invalid={username !== '' && username.trim() === '' ? 'true' : 'false'}
         />
 
         <label htmlFor="password" style={formLabel}>
